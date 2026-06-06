@@ -1,0 +1,61 @@
+package br.ufms.zycle.model;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+
+public class Locacao {
+    private static int proximoCodigo = 1;
+
+    private int codigo;
+    private LocalDateTime dataHoraInicio;
+    private LocalDateTime dataHoraPrevisaoTermino;
+    private double valorTotal;
+    private String status;
+    private Cliente cliente;
+    private Bicicleta bicicleta;
+    private Funcionario funcionario;
+    private Pagamento pagamento;
+
+    public Locacao(LocalDateTime dataHoraInicio, LocalDateTime dataHoraPrevisaoTermino, double valorTotal) {
+        this.codigo = proximoCodigo++;
+        this.dataHoraInicio = dataHoraInicio;
+        this.dataHoraPrevisaoTermino = dataHoraPrevisaoTermino;
+        this.valorTotal = valorTotal;
+        this.status = "Em andamento";
+    }
+
+    public void associarCliente(Cliente cliente) { this.cliente = cliente; }
+    public void associarBicicleta(Bicicleta bicicleta) { this.bicicleta = bicicleta; }
+    public void associarFuncionario(Funcionario funcionario) { this.funcionario = funcionario; }
+
+    public Pagamento finalizarLocacao(String formaPagamento) {
+        this.pagamento = new Pagamento(formaPagamento, valorTotal);
+        this.bicicleta.mudarSituacao("locada");
+        return pagamento;
+    }
+
+    public void encerrar() {
+        this.status = "Encerrada";
+    }
+
+    public static double calcularValorTotal(Bicicleta bicicleta, LocalDateTime inicio, LocalDateTime previsaoTermino) {
+        long horas = Math.max(1, Duration.between(inicio, previsaoTermino).toHours());
+        double diasCobrados = Math.ceil(horas / 24.0);
+        return diasCobrados * bicicleta.getValorDiaria();
+    }
+
+    public int getCodigo() { return codigo; }
+    public LocalDateTime getDataHoraInicio() { return dataHoraInicio; }
+    public LocalDateTime getDataHoraPrevisaoTermino() { return dataHoraPrevisaoTermino; }
+    public double getValorTotal() { return valorTotal; }
+    public String getStatus() { return status; }
+    public Cliente getCliente() { return cliente; }
+    public Bicicleta getBicicleta() { return bicicleta; }
+    public Funcionario getFuncionario() { return funcionario; }
+    public Pagamento getPagamento() { return pagamento; }
+
+    @Override
+    public String toString() {
+        return "Locação #" + codigo + " - " + cliente.getNome() + " / " + bicicleta.getCodigo();
+    }
+}

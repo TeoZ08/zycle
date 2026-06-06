@@ -1,0 +1,18 @@
+# Build outputs
+out/
+*.class
+
+# IDE/local files
+.idea/
+.vscode/
+*.iml
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+
+# Logs and local secrets
+*.log
+.env
+.env.*
