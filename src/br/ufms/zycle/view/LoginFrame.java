@@ -1,18 +1,18 @@
 package br.ufms.zycle.view;
 
-import br.ufms.zycle.controller.ControladoraLogin;
-import br.ufms.zycle.model.Funcionario;
+import br.ufms.zycle.controller.ZycleController;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class LoginFrame extends JFrame {
-    private final ControladoraLogin controladoraLogin = new ControladoraLogin();
+    private final ZycleController controller;
     private final JTextField campoLogin = new JTextField(16);
     private final JPasswordField campoSenha = new JPasswordField(16);
 
-    public LoginFrame() {
+    public LoginFrame(ZycleController controller) {
         super("Zycle - Login");
+        this.controller = controller;
         configurarJanela();
         montarTela();
     }
@@ -100,12 +100,14 @@ public class LoginFrame extends JFrame {
 
     private void autenticar() {
         try {
-            Funcionario funcionario = controladoraLogin.autenticar(campoLogin.getText().trim(), new String(campoSenha.getPassword()));
-            new MainFrame(funcionario).setVisible(true);
-            dispose();
+            controller.autenticar(campoLogin.getText().trim(), new String(campoSenha.getPassword()));
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Falha no login", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    public void fechar() {
+        dispose();
     }
 
     private static class BrandingPanel extends JPanel {

@@ -1,15 +1,13 @@
 package br.ufms.zycle.view;
 
-import br.ufms.zycle.dao.GerenciadorBD;
+import br.ufms.zycle.controller.ZycleController;
 import br.ufms.zycle.model.Bicicleta;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class DashboardPanel extends JPanel {
-    private final Runnable abrirDados;
-    private final Runnable abrirLocacao;
-    private final Runnable abrirDevolucao;
+    private final ZycleController controller;
     private final JLabel totalClientes = new JLabel("0");
     private final JLabel totalBikes = new JLabel("0");
     private final JLabel bikesDisponiveis = new JLabel("0");
@@ -18,10 +16,8 @@ public class DashboardPanel extends JPanel {
     private final JLabel frotaStatus = new JLabel();
     private final JLabel locacaoStatus = new JLabel();
 
-    public DashboardPanel(Runnable abrirDados, Runnable abrirLocacao, Runnable abrirDevolucao) {
-        this.abrirDados = abrirDados;
-        this.abrirLocacao = abrirLocacao;
-        this.abrirDevolucao = abrirDevolucao;
+    public DashboardPanel(ZycleController controller) {
+        this.controller = controller;
         setLayout(new BorderLayout(16, 16));
         setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setBackground(UITheme.BG);
@@ -100,11 +96,11 @@ public class DashboardPanel extends JPanel {
         JPanel botoes = new JPanel(new GridLayout(3, 1, 0, 10));
         botoes.setOpaque(false);
         JButton dados = UITheme.secondaryButton("Clientes e bicicletas");
-        dados.addActionListener(e -> abrirDados.run());
+        dados.addActionListener(e -> controller.abrirCliente());
         JButton locacao = UITheme.primaryButton("Nova locação");
-        locacao.addActionListener(e -> abrirLocacao.run());
+        locacao.addActionListener(e -> controller.abrirLocacao());
         JButton devolucao = UITheme.secondaryButton("Registrar devolução");
-        devolucao.addActionListener(e -> abrirDevolucao.run());
+        devolucao.addActionListener(e -> controller.abrirDevolucao());
         botoes.add(dados);
         botoes.add(locacao);
         botoes.add(devolucao);
@@ -113,15 +109,15 @@ public class DashboardPanel extends JPanel {
         return panel;
     }
 
-    public void atualizar(GerenciadorBD bd) {
+    public void atualizarDados() {
         int disponiveis = 0;
-        for (Bicicleta bike : bd.listarBicicletas()) {
+        for (Bicicleta bike : controller.listarBicicletas()) {
             if (bike.estaDisponivel()) disponiveis++;
         }
-        int clientes = bd.listarClientes().size();
-        int bicicletas = bd.listarBicicletas().size();
-        int locacoes = bd.listarLocacoes().size();
-        int ativas = bd.listarLocacoesEmAndamento().size();
+        int clientes = controller.listarClientes().size();
+        int bicicletas = controller.listarBicicletas().size();
+        int locacoes = controller.listarLocacoes().size();
+        int ativas = controller.listarLocacoesEmAndamento().size();
 
         totalClientes.setText(String.valueOf(clientes));
         totalBikes.setText(String.valueOf(bicicletas));

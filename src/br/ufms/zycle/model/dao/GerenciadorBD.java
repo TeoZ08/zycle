@@ -1,4 +1,4 @@
-package br.ufms.zycle.dao;
+package br.ufms.zycle.model.dao;
 
 import br.ufms.zycle.model.*;
 

@@ -1,6 +1,6 @@
 package br.ufms.zycle.view;
 
-import br.ufms.zycle.dao.GerenciadorBD;
+import br.ufms.zycle.controller.ZycleController;
 import br.ufms.zycle.model.Funcionario;
 
 import javax.swing.*;
@@ -12,6 +12,7 @@ public class MainFrame extends JFrame {
     private static final String TELA_LOCACAO = "locacao";
     private static final String TELA_DEVOLUCAO = "devolucao";
 
+    private final ZycleController controller;
     private final Funcionario funcionario;
     private final LocacaoPanel locacaoPanel;
     private final DevolucaoPanel devolucaoPanel;
@@ -24,19 +25,17 @@ public class MainFrame extends JFrame {
     private JButton navLocacao;
     private JButton navDevolucao;
 
-    public MainFrame(Funcionario funcionario) {
+    public MainFrame(ZycleController controller, Funcionario funcionario) {
         super("Zycle - Locadora de Bicicletas");
+        this.controller = controller;
         this.funcionario = funcionario;
-        this.dashboardPanel = new DashboardPanel(
-                () -> selecionarTela(TELA_CLIENTE),
-                () -> selecionarTela(TELA_LOCACAO),
-                () -> selecionarTela(TELA_DEVOLUCAO));
-        this.locacaoPanel = new LocacaoPanel(this::atualizarTudo);
-        this.devolucaoPanel = new DevolucaoPanel(this::atualizarTudo);
-        this.dadosPanel = new DadosPanel(this::atualizarTudo);
+        this.dashboardPanel = new DashboardPanel(controller);
+        this.locacaoPanel = new LocacaoPanel(controller);
+        this.devolucaoPanel = new DevolucaoPanel(controller);
+        this.dadosPanel = new DadosPanel(controller);
         configurarJanela();
         montarTela();
-        atualizarTudo();
+        atualizarTelas();
     }
 
     private void configurarJanela() {
@@ -119,10 +118,10 @@ public class MainFrame extends JFrame {
         JPanel botoes = new JPanel();
         botoes.setOpaque(false);
         botoes.setLayout(new BoxLayout(botoes, BoxLayout.Y_AXIS));
-        navResumo = criarBotaoNavegacao("Resumo", TELA_RESUMO);
-        navCliente = criarBotaoNavegacao("Cliente", TELA_CLIENTE);
-        navLocacao = criarBotaoNavegacao("Realizar locação", TELA_LOCACAO);
-        navDevolucao = criarBotaoNavegacao("Realizar devolução", TELA_DEVOLUCAO);
+        navResumo = criarBotaoNavegacao("Resumo", controller::abrirResumo);
+        navCliente = criarBotaoNavegacao("Cliente", controller::abrirCliente);
+        navLocacao = criarBotaoNavegacao("Realizar locação", controller::abrirLocacao);
+        navDevolucao = criarBotaoNavegacao("Realizar devolução", controller::abrirDevolucao);
         adicionarBotaoNav(botoes, navResumo);
         adicionarBotaoNav(botoes, navCliente);
         adicionarBotaoNav(botoes, navLocacao);
@@ -130,7 +129,7 @@ public class MainFrame extends JFrame {
 
         JButton sair = UITheme.navButton("Trocar usuário");
         sair.setToolTipText("Encerrar a sessão atual e voltar para o login");
-        sair.addActionListener(e -> trocarUsuario());
+        sair.addActionListener(e -> controller.trocarUsuario());
 
         nav.add(marca, BorderLayout.NORTH);
         nav.add(botoes, BorderLayout.CENTER);
@@ -138,9 +137,9 @@ public class MainFrame extends JFrame {
         return nav;
     }
 
-    private JButton criarBotaoNavegacao(String texto, String tela) {
+    private JButton criarBotaoNavegacao(String texto, Runnable acao) {
         JButton botao = UITheme.navButton(texto);
-        botao.addActionListener(e -> selecionarTela(tela));
+        botao.addActionListener(e -> acao.run());
         return botao;
     }
 
@@ -149,9 +148,23 @@ public class MainFrame extends JFrame {
         painel.add(Box.createVerticalStrut(8));
     }
 
-    private void trocarUsuario() {
-        GerenciadorBD.getInstancia().encerrarSessao();
-        new LoginFrame().setVisible(true);
+    public void exibirResumo() {
+        selecionarTela(TELA_RESUMO);
+    }
+
+    public void exibirCliente() {
+        selecionarTela(TELA_CLIENTE);
+    }
+
+    public void exibirLocacao() {
+        selecionarTela(TELA_LOCACAO);
+    }
+
+    public void exibirDevolucao() {
+        selecionarTela(TELA_DEVOLUCAO);
+    }
+
+    public void fechar() {
         dispose();
     }
 
@@ -165,9 +178,8 @@ public class MainFrame extends JFrame {
         UITheme.styleNavButton(navDevolucao, TELA_DEVOLUCAO.equals(tela));
     }
 
-    private void atualizarTudo() {
-        GerenciadorBD bd = GerenciadorBD.getInstancia();
-        dashboardPanel.atualizar(bd);
+    public void atualizarTelas() {
+        dashboardPanel.atualizarDados();
         locacaoPanel.atualizarDados();
         devolucaoPanel.atualizarDados();
         dadosPanel.atualizarDados();

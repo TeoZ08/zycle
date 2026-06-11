@@ -42,7 +42,29 @@ Credenciais cadastradas para a primeira iteração:
 
 A base de clientes inicia vazia. Os clientes são cadastrados pelo operador durante o uso do sistema.
 
-A frota inicial de bicicletas e os funcionários de acesso ficam centralizados em `GerenciadorBD`, simulando a base de dados da primeira iteração.
+A frota inicial de bicicletas e os funcionários de acesso ficam centralizados em `model.dao.GerenciadorBD`, simulando a base de dados da primeira iteração.
+
+## Arquitetura MVC
+
+O projeto segue a separação:
+
+```text
+View -> ZycleController -> Model
+```
+
+- `view`: telas Swing, componentes visuais, entrada do usuário e mensagens.
+- `controller`: contém somente `ZycleController`, responsável por mediar a View, controlar navegação e encaminhar solicitações ao Model.
+- `model`: entidades de domínio, regras de negócio, Gerenciadoras GRASP e persistência em memória.
+
+Pacotes principais:
+
+```text
+src/br/ufms/zycle/controller/ZycleController.java
+src/br/ufms/zycle/model/negocio/GerenciadoraLogin.java
+src/br/ufms/zycle/model/negocio/GerenciadoraLocacao.java
+src/br/ufms/zycle/model/negocio/GerenciadoraDevolucao.java
+src/br/ufms/zycle/model/dao/GerenciadorBD.java
+```
 
 ## Logo e assets
 

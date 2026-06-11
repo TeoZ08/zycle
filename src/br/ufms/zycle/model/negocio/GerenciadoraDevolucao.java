@@ -1,12 +1,12 @@
-package br.ufms.zycle.controller;
+package br.ufms.zycle.model.negocio;
 
-import br.ufms.zycle.dao.GerenciadorBD;
 import br.ufms.zycle.model.*;
+import br.ufms.zycle.model.dao.GerenciadorBD;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class ControladoraDevolucao {
+public class GerenciadoraDevolucao {
     private final GerenciadorBD gerenciadorBD = GerenciadorBD.getInstancia();
 
     public Devolucao registrarDevolucao(int codigoLocacao, LocalDateTime dataDevolucao, String situacaoBicicleta) {

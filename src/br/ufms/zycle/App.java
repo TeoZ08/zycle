@@ -1,6 +1,6 @@
 package br.ufms.zycle;
 
-import br.ufms.zycle.view.LoginFrame;
+import br.ufms.zycle.controller.ZycleController;
 
 import javax.swing.*;
 
@@ -8,7 +8,8 @@ public class App {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             configurarTema();
-            new LoginFrame().setVisible(true);
+            ZycleController controller = new ZycleController();
+            controller.iniciar();
         });
     }
 

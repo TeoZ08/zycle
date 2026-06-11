@@ -1,6 +1,6 @@
 package br.ufms.zycle.view;
 
-import br.ufms.zycle.controller.ControladoraDevolucao;
+import br.ufms.zycle.controller.ZycleController;
 import br.ufms.zycle.model.Devolucao;
 import br.ufms.zycle.model.Locacao;
 
@@ -10,8 +10,7 @@ import java.awt.*;
 import java.time.LocalDateTime;
 
 public class DevolucaoPanel extends JPanel {
-    private final ControladoraDevolucao controladora = new ControladoraDevolucao();
-    private final Runnable aoAtualizar;
+    private final ZycleController controller;
 
     private final JComboBox<Locacao> comboLocacao = new JComboBox<>();
     private final JTextField campoDataDevolucao = new JTextField(16);
@@ -22,8 +21,8 @@ public class DevolucaoPanel extends JPanel {
         @Override public boolean isCellEditable(int row, int column) { return false; }
     };
 
-    public DevolucaoPanel(Runnable aoAtualizar) {
-        this.aoAtualizar = aoAtualizar;
+    public DevolucaoPanel(ZycleController controller) {
+        this.controller = controller;
         setLayout(new BorderLayout(16, 16));
         setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setBackground(UITheme.BG);
@@ -102,12 +101,12 @@ public class DevolucaoPanel extends JPanel {
 
     public void atualizarDados() {
         comboLocacao.removeAllItems();
-        for (Locacao locacao : controladora.listarLocacoesEmAndamento()) {
+        for (Locacao locacao : controller.listarLocacoesEmAndamento()) {
             comboLocacao.addItem(locacao);
         }
 
         modeloTabela.setRowCount(0);
-        for (Devolucao devolucao : controladora.listarDevolucoes()) {
+        for (Devolucao devolucao : controller.listarDevolucoes()) {
             Locacao loc = devolucao.getLocacao();
             modeloTabela.addRow(new Object[]{
                     loc.getCodigo(),
@@ -130,9 +129,8 @@ public class DevolucaoPanel extends JPanel {
             if (locacao == null) throw new IllegalArgumentException("Não há locação em andamento selecionada.");
             LocalDateTime data = LocalDateTime.parse(campoDataDevolucao.getText().trim(), Formatadores.DATA_HORA);
             String situacao = String.valueOf(comboSituacao.getSelectedItem());
-            Devolucao devolucao = controladora.registrarDevolucao(locacao.getCodigo(), data, situacao);
+            Devolucao devolucao = controller.registrarDevolucao(locacao.getCodigo(), data, situacao);
             JOptionPane.showMessageDialog(this, "Devolução da locação #" + devolucao.getLocacao().getCodigo() + " registrada com sucesso.");
-            aoAtualizar.run();
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Erro ao registrar devolução: " + ex.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
         }

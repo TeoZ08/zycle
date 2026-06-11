@@ -1,6 +1,6 @@
 package br.ufms.zycle.view;
 
-import br.ufms.zycle.dao.GerenciadorBD;
+import br.ufms.zycle.controller.ZycleController;
 import br.ufms.zycle.model.Bicicleta;
 import br.ufms.zycle.model.Cliente;
 
@@ -9,7 +9,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
 public class DadosPanel extends JPanel {
-    private final Runnable aoAtualizar;
+    private final ZycleController controller;
     private final DefaultTableModel modeloClientes = new DefaultTableModel(new Object[]{"CPF", "Nome", "Telefone", "E-mail"}, 0) {
         @Override public boolean isCellEditable(int row, int column) { return false; }
     };
@@ -17,8 +17,8 @@ public class DadosPanel extends JPanel {
         @Override public boolean isCellEditable(int row, int column) { return false; }
     };
 
-    public DadosPanel(Runnable aoAtualizar) {
-        this.aoAtualizar = aoAtualizar;
+    public DadosPanel(ZycleController controller) {
+        this.controller = controller;
         setLayout(new BorderLayout(16, 16));
         setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setBackground(UITheme.BG);
@@ -98,33 +98,27 @@ public class DadosPanel extends JPanel {
         }
 
         try {
-            if (cpf.getText().trim().isEmpty() || nome.getText().trim().isEmpty()) {
-                throw new IllegalArgumentException("CPF e nome são obrigatórios.");
-            }
-            Cliente cliente = new Cliente(
+            controller.cadastrarCliente(
                     cpf.getText().trim(),
                     nome.getText().trim(),
                     endereco.getText().trim(),
                     telefone.getText().trim(),
                     email.getText().trim()
             );
-            GerenciadorBD.getInstancia().salvarCliente(cliente);
             JOptionPane.showMessageDialog(this, "Cliente cadastrado com sucesso.");
-            aoAtualizar.run();
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Erro ao cadastrar cliente: " + ex.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
         }
     }
 
     public void atualizarDados() {
-        GerenciadorBD bd = GerenciadorBD.getInstancia();
         modeloClientes.setRowCount(0);
-        for (Cliente cliente : bd.listarClientes()) {
+        for (Cliente cliente : controller.listarClientes()) {
             modeloClientes.addRow(new Object[]{cliente.getCpf(), cliente.getNome(), cliente.getTelefone(), cliente.getEmail()});
         }
 
         modeloBicicletas.setRowCount(0);
-        for (Bicicleta bicicleta : bd.listarBicicletas()) {
+        for (Bicicleta bicicleta : controller.listarBicicletas()) {
             modeloBicicletas.addRow(new Object[]{
                     bicicleta.getCodigo(), bicicleta.getModelo(), bicicleta.getMarca(), bicicleta.getCategoria(),
                     Formatadores.dinheiro(bicicleta.getValorDiaria()), bicicleta.getSituacao()

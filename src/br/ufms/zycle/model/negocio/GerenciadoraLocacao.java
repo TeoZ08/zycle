@@ -1,13 +1,26 @@
-package br.ufms.zycle.controller;
+package br.ufms.zycle.model.negocio;
 
-import br.ufms.zycle.dao.GerenciadorBD;
 import br.ufms.zycle.model.*;
+import br.ufms.zycle.model.dao.GerenciadorBD;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class ControladoraLocacao {
+public class GerenciadoraLocacao {
     private final GerenciadorBD gerenciadorBD = GerenciadorBD.getInstancia();
+
+    public void cadastrarCliente(String cpf, String nome, String endereco, String telefone, String email) {
+        if (cpf == null || cpf.trim().isEmpty() || nome == null || nome.trim().isEmpty()) {
+            throw new IllegalArgumentException("CPF e nome são obrigatórios.");
+        }
+        Cliente cliente = new Cliente(
+                cpf.trim(),
+                nome.trim(),
+                texto(endereco),
+                texto(telefone),
+                texto(email));
+        gerenciadorBD.salvarCliente(cliente);
+    }
 
     public Locacao registrarLocacao(String cpfCliente, String codigoBicicleta, LocalDateTime dataHoraInicio,
                                     LocalDateTime dataHoraPrevisaoTermino, double valorTotal, String formaPagamento) {
@@ -54,6 +67,11 @@ public class ControladoraLocacao {
     }
 
     public List<Cliente> listarClientes() { return gerenciadorBD.listarClientes(); }
+    public List<Bicicleta> listarBicicletas() { return gerenciadorBD.listarBicicletas(); }
     public List<Bicicleta> listarBicicletasDisponiveis() { return gerenciadorBD.listarBicicletasDisponiveis(); }
     public List<Locacao> listarLocacoes() { return gerenciadorBD.listarLocacoes(); }
+
+    private String texto(String valor) {
+        return valor == null ? "" : valor.trim();
+    }
 }

@@ -1,6 +1,6 @@
 package br.ufms.zycle.view;
 
-import br.ufms.zycle.controller.ControladoraLocacao;
+import br.ufms.zycle.controller.ZycleController;
 import br.ufms.zycle.model.Bicicleta;
 import br.ufms.zycle.model.Cliente;
 import br.ufms.zycle.model.Locacao;
@@ -11,8 +11,7 @@ import java.awt.*;
 import java.time.LocalDateTime;
 
 public class LocacaoPanel extends JPanel {
-    private final ControladoraLocacao controladora = new ControladoraLocacao();
-    private final Runnable aoAtualizar;
+    private final ZycleController controller;
 
     private final JComboBox<Cliente> comboCliente = new JComboBox<>();
     private final JComboBox<Bicicleta> comboBicicleta = new JComboBox<>();
@@ -28,8 +27,8 @@ public class LocacaoPanel extends JPanel {
         @Override public boolean isCellEditable(int row, int column) { return false; }
     };
 
-    public LocacaoPanel(Runnable aoAtualizar) {
-        this.aoAtualizar = aoAtualizar;
+    public LocacaoPanel(ZycleController controller) {
+        this.controller = controller;
         setLayout(new BorderLayout(16, 16));
         setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
         setBackground(UITheme.BG);
@@ -122,13 +121,13 @@ public class LocacaoPanel extends JPanel {
 
     public void atualizarDados() {
         comboCliente.removeAllItems();
-        for (Cliente cliente : controladora.listarClientes()) comboCliente.addItem(cliente);
+        for (Cliente cliente : controller.listarClientes()) comboCliente.addItem(cliente);
 
         comboBicicleta.removeAllItems();
-        for (Bicicleta bicicleta : controladora.listarBicicletasDisponiveis()) comboBicicleta.addItem(bicicleta);
+        for (Bicicleta bicicleta : controller.listarBicicletasDisponiveis()) comboBicicleta.addItem(bicicleta);
 
         modeloTabela.setRowCount(0);
-        for (Locacao locacao : controladora.listarLocacoes()) {
+        for (Locacao locacao : controller.listarLocacoes()) {
             modeloTabela.addRow(new Object[]{
                     locacao.getCodigo(),
                     locacao.getCliente().getNome(),
@@ -159,7 +158,7 @@ public class LocacaoPanel extends JPanel {
             if (bicicleta == null) throw new IllegalArgumentException("Selecione uma bicicleta disponível.");
             LocalDateTime inicio = LocalDateTime.parse(campoInicio.getText().trim(), Formatadores.DATA_HORA);
             LocalDateTime previsao = LocalDateTime.parse(campoPrevisao.getText().trim(), Formatadores.DATA_HORA);
-            valorCalculado = controladora.calcularValorTotal(bicicleta.getCodigo(), inicio, previsao);
+            valorCalculado = controller.calcularValorTotal(bicicleta.getCodigo(), inicio, previsao);
             labelValor.setText(Formatadores.dinheiro(valorCalculado));
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Erro ao calcular: " + ex.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
@@ -176,17 +175,16 @@ public class LocacaoPanel extends JPanel {
             LocalDateTime inicio = LocalDateTime.parse(campoInicio.getText().trim(), Formatadores.DATA_HORA);
             LocalDateTime previsao = LocalDateTime.parse(campoPrevisao.getText().trim(), Formatadores.DATA_HORA);
             if (valorCalculado <= 0) {
-                valorCalculado = controladora.calcularValorTotal(bicicleta.getCodigo(), inicio, previsao);
+                valorCalculado = controller.calcularValorTotal(bicicleta.getCodigo(), inicio, previsao);
             }
 
-            Locacao locacao = controladora.registrarLocacao(
+            Locacao locacao = controller.registrarLocacao(
                     cliente.getCpf(), bicicleta.getCodigo(), inicio, previsao, valorCalculado,
                     String.valueOf(comboPagamento.getSelectedItem())
             );
             JOptionPane.showMessageDialog(this, "Locação #" + locacao.getCodigo() + " registrada com sucesso.");
             valorCalculado = 0;
             labelValor.setText("R$ 0,00");
-            aoAtualizar.run();
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Erro ao registrar locação: " + ex.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
         }
