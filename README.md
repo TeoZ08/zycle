@@ -7,6 +7,7 @@ Sistema desktop em Java Swing para apoio à locação de bicicletas.
 - Java
 - Swing
 - FlatLaf como Look and Feel moderno, com fallback para Nimbus
+- SQLite via JDBC (`lib/sqlite-jdbc-3.53.2.0.jar`)
 
 ## Como executar
 
@@ -15,7 +16,9 @@ Requer um JDK instalado e disponível no PATH.
 Compile o projeto:
 
 ```sh
-javac -encoding UTF-8 -cp "lib/*" -d out $(find src -name "*.java")
+rm -rf out
+mkdir -p out
+javac -encoding UTF-8 -d out $(find src -name "*.java")
 ```
 
 Copie os assets para o diretório compilado, caso execute fora da IDE:
@@ -31,6 +34,12 @@ Execute a aplicação:
 java -cp "out:lib/*" br.ufms.zycle.App
 ```
 
+No Windows, use:
+
+```bat
+java -cp "out;lib/*" br.ufms.zycle.App
+```
+
 ## Acesso
 
 Credenciais cadastradas para a primeira iteração:
@@ -42,7 +51,11 @@ Credenciais cadastradas para a primeira iteração:
 
 A base de clientes inicia vazia. Os clientes são cadastrados pelo operador durante o uso do sistema.
 
-A frota inicial de bicicletas e os funcionários de acesso ficam centralizados em `model.dao.GerenciadorBD`, simulando a base de dados da primeira iteração.
+Na primeira execução, o banco SQLite é criado automaticamente em `data/zycle.db`. Os funcionários e as bicicletas iniciais são inseridos somente quando as respectivas tabelas estão vazias; clientes começam sem registros. O arquivo do banco não é versionado.
+
+O driver utilizado é `sqlite-jdbc-3.53.2.0.jar` (Xerial SQLite JDBC). As senhas dos usuários iniciais são protegidas com PBKDF2WithHmacSHA256, salt aleatório e comparação segura.
+
+Os valores monetários são persistidos como `NUMERIC` e enviados ao JDBC como `BigDecimal`. As entidades legadas ainda expõem os valores como `double` para evitar uma mudança ampla fora do escopo desta iteração; por isso, uma futura evolução pode migrar o domínio para `BigDecimal` de ponta a ponta.
 
 ## Arquitetura MVC
 
@@ -54,7 +67,7 @@ View -> ZycleController -> Model
 
 - `view`: telas Swing, componentes visuais, entrada do usuário e mensagens.
 - `controller`: contém somente `ZycleController`, responsável por mediar a View, controlar navegação e encaminhar solicitações ao Model.
-- `model`: entidades de domínio, regras de negócio, Gerenciadoras GRASP e persistência em memória.
+- `model`: entidades de domínio, regras de negócio, Gerenciadoras GRASP, DAOs JDBC e persistência SQLite.
 
 Pacotes principais:
 
@@ -63,6 +76,8 @@ src/br/ufms/zycle/controller/ZycleController.java
 src/br/ufms/zycle/model/negocio/GerenciadoraLogin.java
 src/br/ufms/zycle/model/negocio/GerenciadoraLocacao.java
 src/br/ufms/zycle/model/negocio/GerenciadoraDevolucao.java
+src/br/ufms/zycle/model/negocio/GerenciadoraBicicleta.java
+src/br/ufms/zycle/model/negocio/GerenciadoraManutencao.java
 src/br/ufms/zycle/model/dao/GerenciadorBD.java
 ```
 
@@ -87,5 +102,7 @@ src/br/ufms/zycle/view/assets/zycle_logo.jpg
 - Resumo operacional
 - Cadastro de clientes
 - Consulta da frota
+- Cadastro, edição e remoção de bicicletas sem histórico
 - Registro de locação
 - Registro de devolução
+- Registro e conclusão de manutenção

@@ -5,9 +5,12 @@ import br.ufms.zycle.model.Cliente;
 import br.ufms.zycle.model.Devolucao;
 import br.ufms.zycle.model.Funcionario;
 import br.ufms.zycle.model.Locacao;
+import br.ufms.zycle.model.Manutencao;
+import br.ufms.zycle.model.negocio.GerenciadoraBicicleta;
 import br.ufms.zycle.model.negocio.GerenciadoraDevolucao;
 import br.ufms.zycle.model.negocio.GerenciadoraLocacao;
 import br.ufms.zycle.model.negocio.GerenciadoraLogin;
+import br.ufms.zycle.model.negocio.GerenciadoraManutencao;
 import br.ufms.zycle.view.LoginFrame;
 import br.ufms.zycle.view.MainFrame;
 
@@ -18,6 +21,8 @@ public class ZycleController {
     private final GerenciadoraLogin gerenciadoraLogin = new GerenciadoraLogin();
     private final GerenciadoraLocacao gerenciadoraLocacao = new GerenciadoraLocacao();
     private final GerenciadoraDevolucao gerenciadoraDevolucao = new GerenciadoraDevolucao();
+    private final GerenciadoraBicicleta gerenciadoraBicicleta = new GerenciadoraBicicleta();
+    private final GerenciadoraManutencao gerenciadoraManutencao = new GerenciadoraManutencao();
 
     private LoginFrame loginFrame;
     private MainFrame mainFrame;
@@ -60,6 +65,18 @@ public class ZycleController {
         }
     }
 
+    public void abrirBicicletas() {
+        if (mainFrame != null) {
+            mainFrame.exibirBicicletas();
+        }
+    }
+
+    public void abrirManutencoes() {
+        if (mainFrame != null) {
+            mainFrame.exibirManutencoes();
+        }
+    }
+
     public void trocarUsuario() {
         gerenciadoraLogin.encerrarSessao();
         if (mainFrame != null) {
@@ -79,7 +96,7 @@ public class ZycleController {
     }
 
     public List<Bicicleta> listarBicicletas() {
-        return gerenciadoraLocacao.listarBicicletas();
+        return gerenciadoraBicicleta.listarBicicletas();
     }
 
     public List<Bicicleta> listarBicicletasDisponiveis() {
@@ -114,6 +131,43 @@ public class ZycleController {
         Devolucao devolucao = gerenciadoraDevolucao.registrarDevolucao(codigoLocacao, dataDevolucao, situacaoBicicleta);
         atualizarTelas();
         return devolucao;
+    }
+
+    public Bicicleta cadastrarBicicleta(String codigo, String modelo, String marca, String categoria, double valorDiaria) {
+        Bicicleta bicicleta = gerenciadoraBicicleta.cadastrarBicicleta(codigo, modelo, marca, categoria, valorDiaria);
+        atualizarTelas();
+        return bicicleta;
+    }
+
+    public void alterarBicicleta(String codigo, String modelo, String marca, String categoria, double valorDiaria) {
+        gerenciadoraBicicleta.alterarBicicleta(codigo, modelo, marca, categoria, valorDiaria);
+        atualizarTelas();
+    }
+
+    public void removerBicicleta(String codigo) {
+        gerenciadoraBicicleta.removerBicicleta(codigo);
+        atualizarTelas();
+    }
+
+    public Manutencao registrarManutencao(String codigoBicicleta, String motivo, LocalDateTime dataInicio,
+                                          LocalDateTime previsaoLiberacao) {
+        Manutencao manutencao = gerenciadoraManutencao.registrarManutencao(
+                codigoBicicleta, motivo, dataInicio, previsaoLiberacao);
+        atualizarTelas();
+        return manutencao;
+    }
+
+    public void concluirManutencao(int codigoManutencao, LocalDateTime dataTermino) {
+        gerenciadoraManutencao.concluirManutencao(codigoManutencao, dataTermino);
+        atualizarTelas();
+    }
+
+    public List<Manutencao> listarManutencoes() {
+        return gerenciadoraManutencao.listarManutencoes();
+    }
+
+    public List<Manutencao> listarManutencoesEmAndamento() {
+        return gerenciadoraManutencao.listarManutencoesEmAndamento();
     }
 
     private void abrirLogin() {

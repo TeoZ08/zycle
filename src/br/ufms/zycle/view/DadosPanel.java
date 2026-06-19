@@ -1,7 +1,6 @@
 package br.ufms.zycle.view;
 
 import br.ufms.zycle.controller.ZycleController;
-import br.ufms.zycle.model.Bicicleta;
 import br.ufms.zycle.model.Cliente;
 
 import javax.swing.*;
@@ -11,9 +10,6 @@ import java.awt.*;
 public class DadosPanel extends JPanel {
     private final ZycleController controller;
     private final DefaultTableModel modeloClientes = new DefaultTableModel(new Object[]{"CPF", "Nome", "Telefone", "E-mail"}, 0) {
-        @Override public boolean isCellEditable(int row, int column) { return false; }
-    };
-    private final DefaultTableModel modeloBicicletas = new DefaultTableModel(new Object[]{"Código", "Modelo", "Marca", "Categoria", "Diária", "Status"}, 0) {
         @Override public boolean isCellEditable(int row, int column) { return false; }
     };
 
@@ -28,17 +24,13 @@ public class DadosPanel extends JPanel {
     private void montarTela() {
         JPanel header = UITheme.createSurfacePanel(new BorderLayout(0, 8));
         header.add(UITheme.title("Clientes"), BorderLayout.NORTH);
-        JLabel desc = UITheme.body("Cadastre clientes antes de iniciar uma locação e acompanhe a frota disponível.");
+        JLabel desc = UITheme.body("Cadastre clientes antes de iniciar uma locação. A administração da frota fica na tela Bicicletas.");
         desc.setForeground(UITheme.MUTED);
         header.add(desc, BorderLayout.CENTER);
 
         JTable tabelaClientes = new JTable(modeloClientes);
         UITheme.styleTable(tabelaClientes);
         tabelaClientes.setAutoCreateRowSorter(true);
-
-        JTable tabelaBicicletas = new JTable(modeloBicicletas);
-        UITheme.styleTable(tabelaBicicletas);
-        tabelaBicicletas.setAutoCreateRowSorter(true);
 
         JButton botaoCadastrarCliente = UITheme.primaryButton("Cadastrar cliente");
         botaoCadastrarCliente.addActionListener(e -> cadastrarCliente());
@@ -55,17 +47,8 @@ public class DadosPanel extends JPanel {
         areaClientes.add(UITheme.createTableScrollPane(tabelaClientes, "Nenhum cliente cadastrado."), BorderLayout.CENTER);
         painelClientes.add(areaClientes, BorderLayout.CENTER);
 
-        JPanel painelBicicletas = UITheme.createSurfacePanel(new BorderLayout(12, 12));
-        painelBicicletas.add(UITheme.section("Frota de bicicletas"), BorderLayout.NORTH);
-        painelBicicletas.add(UITheme.createTableScrollPane(tabelaBicicletas, "Nenhuma bicicleta cadastrada."), BorderLayout.CENTER);
-
-        JPanel listas = new JPanel(new GridLayout(2, 1, 0, 16));
-        listas.setOpaque(false);
-        listas.add(painelClientes);
-        listas.add(painelBicicletas);
-
         add(header, BorderLayout.NORTH);
-        add(listas, BorderLayout.CENTER);
+        add(painelClientes, BorderLayout.CENTER);
     }
 
     private void cadastrarCliente() {
@@ -115,14 +98,6 @@ public class DadosPanel extends JPanel {
         modeloClientes.setRowCount(0);
         for (Cliente cliente : controller.listarClientes()) {
             modeloClientes.addRow(new Object[]{cliente.getCpf(), cliente.getNome(), cliente.getTelefone(), cliente.getEmail()});
-        }
-
-        modeloBicicletas.setRowCount(0);
-        for (Bicicleta bicicleta : controller.listarBicicletas()) {
-            modeloBicicletas.addRow(new Object[]{
-                    bicicleta.getCodigo(), bicicleta.getModelo(), bicicleta.getMarca(), bicicleta.getCategoria(),
-                    Formatadores.dinheiro(bicicleta.getValorDiaria()), bicicleta.getSituacao()
-            });
         }
     }
 }

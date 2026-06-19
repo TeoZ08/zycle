@@ -10,10 +10,8 @@ public class Funcionario {
     private String dataContratacao;
     private String tipoPermissao;
     private String login;
-    private String senha;
-
     public Funcionario(String matricula, String cpf, String nome, String endereco, String telefone,
-                       String email, String dataContratacao, String tipoPermissao, String login, String senha) {
+                       String email, String dataContratacao, String tipoPermissao, String login) {
         this.matricula = matricula;
         this.cpf = cpf;
         this.nome = nome;
@@ -23,7 +21,17 @@ public class Funcionario {
         this.dataContratacao = dataContratacao;
         this.tipoPermissao = tipoPermissao;
         this.login = login;
-        this.senha = senha;
+    }
+
+    /**
+     * Mantido apenas para compatibilidade com a primeira iteração. A senha em
+     * texto nunca é armazenada na entidade; a autenticação é feita no DAO com
+     * hash PBKDF2 e salt.
+     */
+    @Deprecated
+    public Funcionario(String matricula, String cpf, String nome, String endereco, String telefone,
+                       String email, String dataContratacao, String tipoPermissao, String login, String senha) {
+        this(matricula, cpf, nome, endereco, telefone, email, dataContratacao, tipoPermissao, login);
     }
 
     public String getMatricula() { return matricula; }
@@ -35,8 +43,6 @@ public class Funcionario {
     public String getDataContratacao() { return dataContratacao; }
     public String getTipoPermissao() { return tipoPermissao; }
     public String getLogin() { return login; }
-    public String getSenha() { return senha; }
-
     public boolean isAdministrador() {
         return "administrador".equalsIgnoreCase(tipoPermissao);
     }

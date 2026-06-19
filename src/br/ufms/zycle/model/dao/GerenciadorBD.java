@@ -1,51 +1,48 @@
 package br.ufms.zycle.model.dao;
 
-import br.ufms.zycle.model.*;
+import br.ufms.zycle.model.Bicicleta;
+import br.ufms.zycle.model.Cliente;
+import br.ufms.zycle.model.Devolucao;
+import br.ufms.zycle.model.Funcionario;
+import br.ufms.zycle.model.Locacao;
+import br.ufms.zycle.model.Manutencao;
+import br.ufms.zycle.model.Pagamento;
 
-import java.util.ArrayList;
-import java.util.Collections;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 
+/**
+ * Fachada de persistência e sessão. A fonte oficial dos dados são os DAOs
+ * SQLite; esta classe não mantém coleções em memória.
+ */
 public class GerenciadorBD {
     private static final GerenciadorBD INSTANCIA = new GerenciadorBD();
 
-    private final List<Cliente> clientes = new ArrayList<>();
-    private final List<Bicicleta> bicicletas = new ArrayList<>();
-    private final List<Funcionario> funcionarios = new ArrayList<>();
-    private final List<Locacao> locacoes = new ArrayList<>();
-    private final List<Pagamento> pagamentos = new ArrayList<>();
-    private final List<Devolucao> devolucoes = new ArrayList<>();
+    private final FuncionarioDAO funcionarioDAO = new FuncionarioDAO();
+    private final ClienteDAO clienteDAO = new ClienteDAO();
+    private final BicicletaDAO bicicletaDAO = new BicicletaDAO();
+    private final LocacaoDAO locacaoDAO = new LocacaoDAO();
+    private final PagamentoDAO pagamentoDAO = new PagamentoDAO();
+    private final DevolucaoDAO devolucaoDAO = new DevolucaoDAO();
+    private final ManutencaoDAO manutencaoDAO = new ManutencaoDAO();
 
     private Funcionario funcionarioAutenticado;
 
     private GerenciadorBD() {
-        carregarDadosIniciais();
+        ConexaoBD.inicializar();
     }
 
     public static GerenciadorBD getInstancia() {
         return INSTANCIA;
     }
 
-    private void carregarDadosIniciais() {
-        // A base de clientes começa vazia. O cadastro é feito pelo usuário durante o uso do sistema.
-
-        bicicletas.add(new Bicicleta("B001", "Urbana Aro 29", "Caloi", "adulto", 40.0, "disponivel"));
-        bicicletas.add(new Bicicleta("B002", "Passeio Aro 26", "Sense", "adulto", 35.0, "disponivel"));
-        bicicletas.add(new Bicicleta("B003", "Infantil Aro 20", "Caloi", "infantil", 25.0, "disponivel"));
-        bicicletas.add(new Bicicleta("B004", "Urbana Aro 29 Plus", "Oggi", "adulto", 45.0, "em manutenção"));
-
-        funcionarios.add(new Funcionario("F001", "00000000000", "Administrador do Sistema", "Sede Zycle", "67000000000", "admin@zycle.com", "01/01/2026", "administrador", "admin", "123"));
-        funcionarios.add(new Funcionario("F002", "11111111111", "Funcionario Zycle", "Sede Zycle", "67000000001", "funcionario@zycle.com", "10/01/2026", "funcionario", "func", "123"));
-    }
-
     public Funcionario autenticar(String login, String senha) {
-        for (Funcionario funcionario : funcionarios) {
-            if (funcionario.getLogin().equalsIgnoreCase(login) && funcionario.getSenha().equals(senha)) {
-                funcionarioAutenticado = funcionario;
-                return funcionario;
-            }
+        Funcionario funcionario = funcionarioDAO.autenticar(login, senha);
+        if (funcionario != null) {
+            funcionarioAutenticado = funcionario;
         }
-        return null;
+        return funcionario;
     }
 
     public Funcionario obterFuncionarioAutenticado() {
@@ -56,85 +53,143 @@ public class GerenciadorBD {
         funcionarioAutenticado = null;
     }
 
-    public Cliente obterCliente(String cpfCliente) {
-        for (Cliente cliente : clientes) {
-            if (cliente.getCpf().equals(cpfCliente)) {
-                return cliente;
-            }
-        }
-        return null;
+    public Cliente obterCliente(String cpf) {
+        return clienteDAO.buscarPorCpf(cpf);
     }
-
 
     public void salvarCliente(Cliente cliente) {
-        if (cliente == null) {
-            throw new IllegalArgumentException("Cliente inválido.");
-        }
-        if (obterCliente(cliente.getCpf()) != null) {
-            throw new IllegalArgumentException("Já existe cliente cadastrado com este CPF.");
-        }
-        clientes.add(cliente);
+        clienteDAO.salvar(cliente);
     }
 
-    public Bicicleta obterBicicleta(String codigoBicicleta) {
-        for (Bicicleta bicicleta : bicicletas) {
-            if (bicicleta.getCodigo().equalsIgnoreCase(codigoBicicleta)) {
-                return bicicleta;
-            }
-        }
-        return null;
+    public List<Cliente> listarClientes() {
+        return clienteDAO.listar();
     }
 
-    public Locacao obterLocacao(int codigoLocacao) {
-        for (Locacao locacao : locacoes) {
-            if (locacao.getCodigo() == codigoLocacao) {
-                return locacao;
-            }
-        }
-        return null;
+    public Bicicleta obterBicicleta(String codigo) {
+        return bicicletaDAO.buscarPorCodigo(codigo);
     }
 
-    public void salvarLocacao(Locacao locacao) {
-        if (!locacoes.contains(locacao)) {
-            locacoes.add(locacao);
-        }
+    public List<Bicicleta> listarBicicletas() {
+        return bicicletaDAO.listar();
     }
-
-    public void salvarPagamento(Pagamento pagamento) {
-        if (!pagamentos.contains(pagamento)) {
-            pagamentos.add(pagamento);
-        }
-    }
-
-    public void salvarDevolucao(Devolucao devolucao) {
-        if (!devolucoes.contains(devolucao)) {
-            devolucoes.add(devolucao);
-        }
-    }
-
-    public List<Cliente> listarClientes() { return Collections.unmodifiableList(clientes); }
-    public List<Bicicleta> listarBicicletas() { return Collections.unmodifiableList(bicicletas); }
-    public List<Funcionario> listarFuncionarios() { return Collections.unmodifiableList(funcionarios); }
-    public List<Locacao> listarLocacoes() { return Collections.unmodifiableList(locacoes); }
-    public List<Devolucao> listarDevolucoes() { return Collections.unmodifiableList(devolucoes); }
 
     public List<Bicicleta> listarBicicletasDisponiveis() {
-        List<Bicicleta> disponiveis = new ArrayList<>();
-        for (Bicicleta bicicleta : bicicletas) {
-            if (bicicleta.estaDisponivel()) {
-                disponiveis.add(bicicleta);
-            }
-        }
-        return disponiveis;
+        return bicicletaDAO.listarDisponiveis();
+    }
+
+    public void salvarBicicleta(Bicicleta bicicleta) {
+        bicicletaDAO.inserir(bicicleta);
+    }
+
+    public void alterarBicicleta(String codigo, String modelo, String marca, String categoria, double valorDiaria) {
+        bicicletaDAO.alterarDados(codigo, modelo, marca, categoria, valorDiaria);
+    }
+
+    public void removerBicicleta(String codigo) {
+        bicicletaDAO.remover(codigo);
+    }
+
+    public boolean bicicletaPossuiHistorico(String codigo) {
+        return bicicletaDAO.possuiHistorico(codigo);
+    }
+
+    public Locacao obterLocacao(int codigo) {
+        return locacaoDAO.buscarPorCodigo(codigo);
+    }
+
+    public List<Locacao> listarLocacoes() {
+        return locacaoDAO.listar();
     }
 
     public List<Locacao> listarLocacoesEmAndamento() {
-        List<Locacao> emAndamento = new ArrayList<>();
-        for (Locacao locacao : locacoes) {
-            if ("Em andamento".equalsIgnoreCase(locacao.getStatus())) {
-                emAndamento.add(locacao);
+        return locacaoDAO.listarEmAndamento();
+    }
+
+    public List<Devolucao> listarDevolucoes() {
+        return devolucaoDAO.listar();
+    }
+
+    public List<Manutencao> listarManutencoes() {
+        return manutencaoDAO.listar();
+    }
+
+    public List<Manutencao> listarManutencoesEmAndamento() {
+        return manutencaoDAO.listarEmAndamento();
+    }
+
+    public Manutencao obterManutencao(int codigo) {
+        return manutencaoDAO.buscarPorCodigo(codigo);
+    }
+
+    public boolean existeManutencaoEmAndamento(String codigoBicicleta) {
+        return manutencaoDAO.existeEmAndamentoParaBicicleta(codigoBicicleta);
+    }
+
+    public Locacao registrarLocacaoAtomica(Locacao locacao, Pagamento pagamento) {
+        return emTransacao(conexao -> {
+            int codigo = locacaoDAO.inserir(conexao, locacao);
+            pagamentoDAO.inserir(conexao, codigo, pagamento);
+            bicicletaDAO.ocuparSeDisponivel(conexao, locacao.getBicicleta().getCodigo());
+            return locacaoDAO.buscarPorCodigo(conexao, codigo);
+        }, "Não foi possível registrar a locação.");
+    }
+
+    public Devolucao registrarDevolucaoAtomica(Devolucao devolucao, String novaSituacao) {
+        return emTransacao(conexao -> {
+            int codigo = devolucaoDAO.inserir(conexao, devolucao);
+            locacaoDAO.encerrar(conexao, devolucao.getLocacao().getCodigo());
+            bicicletaDAO.atualizarSituacao(conexao, devolucao.getLocacao().getBicicleta().getCodigo(), novaSituacao);
+            return devolucaoDAO.buscarPorCodigo(conexao, codigo);
+        }, "Não foi possível registrar a devolução.");
+    }
+
+    public Manutencao registrarManutencaoAtomica(Manutencao manutencao) {
+        return emTransacao(conexao -> {
+            int codigo = manutencaoDAO.inserir(conexao, manutencao);
+            bicicletaDAO.colocarEmManutencaoSeNaoLocada(conexao, manutencao.getBicicleta().getCodigo());
+            return manutencaoDAO.buscarPorCodigo(conexao, codigo);
+        }, "Não foi possível registrar a manutenção.");
+    }
+
+    public void concluirManutencaoAtomica(Manutencao manutencao) {
+        emTransacao(conexao -> {
+            manutencaoDAO.concluir(conexao, manutencao.getCodigo(), manutencao.getDataTermino());
+            bicicletaDAO.atualizarSituacao(conexao, manutencao.getBicicleta().getCodigo(), Bicicleta.SITUACAO_DISPONIVEL);
+            return null;
+        }, "Não foi possível concluir a manutenção.");
+    }
+
+    private <T> T emTransacao(OperacaoTransacional<T> operacao, String mensagemErro) {
+        try (Connection conexao = ConexaoBD.abrirConexao()) {
+            conexao.setAutoCommit(false);
+            try {
+                T resultado = operacao.executar(conexao);
+                conexao.commit();
+                return resultado;
+            } catch (Exception e) {
+                try {
+                    conexao.rollback();
+                } catch (SQLException rollbackErro) {
+                    e.addSuppressed(rollbackErro);
+                }
+                if (e instanceof IllegalArgumentException excecaoRegra) {
+                    throw excecaoRegra;
+                }
+                throw new IllegalStateException(mensagemErro, e);
+            } finally {
+                try {
+                    conexao.setAutoCommit(true);
+                } catch (SQLException ignored) {
+                    // A conexão será fechada logo em seguida.
+                }
             }
+        } catch (SQLException e) {
+            throw new IllegalStateException(mensagemErro, e);
         }
-        return emAndamento;
+    }
+
+    @FunctionalInterface
+    private interface OperacaoTransacional<T> {
+        T executar(Connection conexao) throws Exception;
     }
 }

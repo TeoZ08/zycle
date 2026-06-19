@@ -12,6 +12,8 @@ public class DashboardPanel extends JPanel {
     private final JLabel totalBikes = new JLabel("0");
     private final JLabel bikesDisponiveis = new JLabel("0");
     private final JLabel locacoesAtivas = new JLabel("0");
+    private final JLabel bikesEmManutencao = new JLabel("0");
+    private final JLabel manutencoesAtivas = new JLabel("0");
     private final JLabel clientesStatus = new JLabel();
     private final JLabel frotaStatus = new JLabel();
     private final JLabel locacaoStatus = new JLabel();
@@ -42,12 +44,14 @@ public class DashboardPanel extends JPanel {
         textos.add(descricao, BorderLayout.CENTER);
         header.add(textos, BorderLayout.CENTER);
 
-        JPanel cards = new JPanel(new GridLayout(1, 4, 16, 16));
+        JPanel cards = new JPanel(new GridLayout(2, 3, 16, 16));
         cards.setOpaque(false);
         cards.add(UITheme.createMetricCard("Clientes", "Cadastros ativos", totalClientes, UITheme.PRIMARY_DARK));
         cards.add(UITheme.createMetricCard("Bicicletas", "Total cadastrado na frota", totalBikes, UITheme.PRIMARY));
         cards.add(UITheme.createMetricCard("Disponíveis", "Bicicletas prontas para locação", bikesDisponiveis, UITheme.ACCENT.darker()));
         cards.add(UITheme.createMetricCard("Locações ativas", "Fluxos em andamento", locacoesAtivas, UITheme.PRIMARY_DARK));
+        cards.add(UITheme.createMetricCard("Em manutenção", "Bicicletas indisponíveis", bikesEmManutencao, UITheme.WARNING));
+        cards.add(UITheme.createMetricCard("Manutenções ativas", "Reparos aguardando conclusão", manutencoesAtivas, UITheme.WARNING));
 
         JPanel lower = new JPanel(new GridLayout(1, 2, 16, 16));
         lower.setOpaque(false);
@@ -93,17 +97,20 @@ public class DashboardPanel extends JPanel {
         JPanel panel = UITheme.createSurfacePanel(new BorderLayout(0, 12));
         panel.add(UITheme.section("Atalhos"), BorderLayout.NORTH);
 
-        JPanel botoes = new JPanel(new GridLayout(3, 1, 0, 10));
+        JPanel botoes = new JPanel(new GridLayout(2, 2, 10, 10));
         botoes.setOpaque(false);
-        JButton dados = UITheme.secondaryButton("Clientes e bicicletas");
+        JButton dados = UITheme.secondaryButton("Clientes");
         dados.addActionListener(e -> controller.abrirCliente());
+        JButton bicicletas = UITheme.secondaryButton("Bicicletas");
+        bicicletas.addActionListener(e -> controller.abrirBicicletas());
         JButton locacao = UITheme.primaryButton("Nova locação");
         locacao.addActionListener(e -> controller.abrirLocacao());
-        JButton devolucao = UITheme.secondaryButton("Registrar devolução");
-        devolucao.addActionListener(e -> controller.abrirDevolucao());
+        JButton manutencao = UITheme.secondaryButton("Manutenção");
+        manutencao.addActionListener(e -> controller.abrirManutencoes());
         botoes.add(dados);
+        botoes.add(bicicletas);
         botoes.add(locacao);
-        botoes.add(devolucao);
+        botoes.add(manutencao);
 
         panel.add(botoes, BorderLayout.CENTER);
         return panel;
@@ -111,8 +118,10 @@ public class DashboardPanel extends JPanel {
 
     public void atualizarDados() {
         int disponiveis = 0;
+        int emManutencao = 0;
         for (Bicicleta bike : controller.listarBicicletas()) {
             if (bike.estaDisponivel()) disponiveis++;
+            if (Bicicleta.SITUACAO_EM_MANUTENCAO.equals(bike.getSituacao())) emManutencao++;
         }
         int clientes = controller.listarClientes().size();
         int bicicletas = controller.listarBicicletas().size();
@@ -123,9 +132,11 @@ public class DashboardPanel extends JPanel {
         totalBikes.setText(String.valueOf(bicicletas));
         bikesDisponiveis.setText(String.valueOf(disponiveis));
         locacoesAtivas.setText(String.valueOf(ativas));
+        bikesEmManutencao.setText(String.valueOf(emManutencao));
+        manutencoesAtivas.setText(String.valueOf(controller.listarManutencoesEmAndamento().size()));
 
         clientesStatus.setText(clientes == 0 ? "Nenhum cliente cadastrado." : clientes + " cliente(s) cadastrado(s).");
-        frotaStatus.setText(disponiveis + " de " + bicicletas + " bicicleta(s) disponíveis.");
+        frotaStatus.setText(disponiveis + " de " + bicicletas + " bicicleta(s) disponíveis; " + emManutencao + " em manutenção.");
         locacaoStatus.setText(locacoes == 0 ? "Nenhuma locação registrada." : ativas + " de " + locacoes + " locação(ões) em andamento.");
     }
 }

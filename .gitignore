@@ -1,6 +1,7 @@
 # Build outputs
 out/
 *.class
+data/*.db
 
 # IDE/local files
 .idea/

@@ -4,7 +4,8 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 
 public class Locacao {
-    private static int proximoCodigo = 1;
+    public static final String STATUS_EM_ANDAMENTO = "em_andamento";
+    public static final String STATUS_ENCERRADA = "encerrada";
 
     private int codigo;
     private LocalDateTime dataHoraInicio;
@@ -17,11 +18,22 @@ public class Locacao {
     private Pagamento pagamento;
 
     public Locacao(LocalDateTime dataHoraInicio, LocalDateTime dataHoraPrevisaoTermino, double valorTotal) {
-        this.codigo = proximoCodigo++;
+        this(0, dataHoraInicio, dataHoraPrevisaoTermino, valorTotal, STATUS_EM_ANDAMENTO,
+                null, null, null, null);
+    }
+
+    public Locacao(int codigo, LocalDateTime dataHoraInicio, LocalDateTime dataHoraPrevisaoTermino,
+                   double valorTotal, String status, Cliente cliente, Bicicleta bicicleta,
+                   Funcionario funcionario, Pagamento pagamento) {
+        this.codigo = codigo;
         this.dataHoraInicio = dataHoraInicio;
         this.dataHoraPrevisaoTermino = dataHoraPrevisaoTermino;
         this.valorTotal = valorTotal;
-        this.status = "Em andamento";
+        this.status = status;
+        this.cliente = cliente;
+        this.bicicleta = bicicleta;
+        this.funcionario = funcionario;
+        this.pagamento = pagamento;
     }
 
     public void associarCliente(Cliente cliente) { this.cliente = cliente; }
@@ -35,7 +47,7 @@ public class Locacao {
     }
 
     public void encerrar() {
-        this.status = "Encerrada";
+        this.status = STATUS_ENCERRADA;
     }
 
     public static double calcularValorTotal(Bicicleta bicicleta, LocalDateTime inicio, LocalDateTime previsaoTermino) {
@@ -48,7 +60,11 @@ public class Locacao {
     public LocalDateTime getDataHoraInicio() { return dataHoraInicio; }
     public LocalDateTime getDataHoraPrevisaoTermino() { return dataHoraPrevisaoTermino; }
     public double getValorTotal() { return valorTotal; }
-    public String getStatus() { return status; }
+    public String getStatus() {
+        return STATUS_EM_ANDAMENTO.equals(status) ? "Em andamento" : "Encerrada";
+    }
+    public String getStatusPersistido() { return status; }
+    public boolean estaEmAndamento() { return STATUS_EM_ANDAMENTO.equals(status); }
     public Cliente getCliente() { return cliente; }
     public Bicicleta getBicicleta() { return bicicleta; }
     public Funcionario getFuncionario() { return funcionario; }

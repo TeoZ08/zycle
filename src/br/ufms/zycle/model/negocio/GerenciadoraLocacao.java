@@ -40,8 +40,14 @@ public class GerenciadoraLocacao {
         if (!bike.estaDisponivel()) {
             throw new IllegalArgumentException("A bicicleta selecionada não está disponível.");
         }
-        if (!dataHoraPrevisaoTermino.isAfter(dataHoraInicio)) {
+        if (dataHoraInicio == null || dataHoraPrevisaoTermino == null || !dataHoraPrevisaoTermino.isAfter(dataHoraInicio)) {
             throw new IllegalArgumentException("A previsão de término deve ser posterior ao início.");
+        }
+        if (Double.isNaN(valorTotal) || Double.isInfinite(valorTotal) || valorTotal <= 0) {
+            throw new IllegalArgumentException("O valor total da locação deve ser maior que zero.");
+        }
+        if (formaPagamento == null || formaPagamento.trim().isEmpty()) {
+            throw new IllegalArgumentException("Informe a forma de pagamento.");
         }
 
         Locacao loc = new Locacao(dataHoraInicio, dataHoraPrevisaoTermino, valorTotal);
@@ -50,9 +56,7 @@ public class GerenciadoraLocacao {
         loc.associarFuncionario(func);
         Pagamento pag = loc.finalizarLocacao(formaPagamento);
 
-        gerenciadorBD.salvarLocacao(loc);
-        gerenciadorBD.salvarPagamento(pag);
-        return loc;
+        return gerenciadorBD.registrarLocacaoAtomica(loc, pag);
     }
 
     public double calcularValorTotal(String codigoBicicleta, LocalDateTime dataHoraInicio, LocalDateTime dataHoraPrevisaoTermino) {
@@ -60,7 +64,7 @@ public class GerenciadoraLocacao {
         if (bike == null) {
             throw new IllegalArgumentException("Bicicleta não encontrada.");
         }
-        if (!dataHoraPrevisaoTermino.isAfter(dataHoraInicio)) {
+        if (dataHoraInicio == null || dataHoraPrevisaoTermino == null || !dataHoraPrevisaoTermino.isAfter(dataHoraInicio)) {
             throw new IllegalArgumentException("A previsão de término deve ser posterior ao início.");
         }
         return Locacao.calcularValorTotal(bike, dataHoraInicio, dataHoraPrevisaoTermino);
