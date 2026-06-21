@@ -53,6 +53,7 @@ final class InicializadorBD {
         }
         popularFuncionariosSeVazio(conexao);
         popularBicicletasSeVazio(conexao);
+        popularManutencoesSeVazio(conexao);
     }
 
     private static void popularFuncionariosSeVazio(Connection conexao) throws SQLException {
@@ -73,6 +74,34 @@ final class InicializadorBD {
         inserirBicicleta(conexao, "B002", "Passeio Aro 26", "Sense", "adulto", 35.0, Bicicleta.SITUACAO_DISPONIVEL);
         inserirBicicleta(conexao, "B003", "Infantil Aro 20", "Caloi", "infantil", 25.0, Bicicleta.SITUACAO_DISPONIVEL);
         inserirBicicleta(conexao, "B004", "Urbana Aro 29 Plus", "Oggi", "adulto", 45.0, Bicicleta.SITUACAO_EM_MANUTENCAO);
+    }
+
+    private static void popularManutencoesSeVazio(Connection conexao) throws SQLException {
+        if (!manutencoesVazias(conexao)) {
+            return;
+        }
+        // B004 nasce "em manutenção"; registramos a manutenção em andamento para que apareça na tabela.
+        inserirManutencaoEmAndamento(conexao, "B004", "Revisão de freios e troca de pastilhas", "F002",
+                "2026-06-20T09:00", "2026-06-22T09:00");
+    }
+
+    private static void inserirManutencaoEmAndamento(Connection conexao, String codigoBicicleta, String motivo,
+                                                     String matriculaFuncionario, String dataInicio,
+                                                     String dataPrevisaoLiberacao) throws SQLException {
+        try (PreparedStatement statement = conexao.prepareStatement("INSERT INTO manutencoes "
+                + "(codigo_bicicleta, motivo, data_inicio, data_previsao_liberacao, data_termino, matricula_funcionario, status) "
+                + "VALUES (?, ?, ?, ?, NULL, ?, 'em_andamento')")) {
+            statement.setString(1, codigoBicicleta);
+            statement.setString(2, motivo);
+            statement.setString(3, dataInicio);
+            statement.setString(4, dataPrevisaoLiberacao);
+            statement.setString(5, matriculaFuncionario);
+            statement.executeUpdate();
+        }
+    }
+
+    private static boolean manutencoesVazias(Connection conexao) throws SQLException {
+        return tabelaVazia(conexao, "SELECT COUNT(*) FROM manutencoes");
     }
 
     private static boolean funcionariosVazios(Connection conexao) throws SQLException {

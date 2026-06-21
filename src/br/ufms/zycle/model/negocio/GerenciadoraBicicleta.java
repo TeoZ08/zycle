@@ -43,6 +43,10 @@ public class GerenciadoraBicicleta {
         if (Bicicleta.SITUACAO_LOCADA.equals(bicicleta.getSituacao())) {
             throw new IllegalArgumentException("Uma bicicleta locada não pode ser removida.");
         }
+        if (Bicicleta.SITUACAO_EM_MANUTENCAO.equals(bicicleta.getSituacao())
+                || gerenciadorBD.existeManutencaoEmAndamento(bicicleta.getCodigo())) {
+            throw new IllegalArgumentException("Uma bicicleta em manutenção não pode ser removida.");
+        }
         if (gerenciadorBD.bicicletaPossuiHistorico(bicicleta.getCodigo())) {
             throw new IllegalArgumentException("A bicicleta possui histórico e não pode ser removida.");
         }
