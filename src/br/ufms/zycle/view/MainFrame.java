@@ -62,12 +62,12 @@ public class MainFrame extends JFrame {
 
         painelConteudo = new JPanel(cardLayout);
         painelConteudo.setOpaque(false);
-        painelConteudo.add(dashboardPanel, TELA_RESUMO);
-        painelConteudo.add(dadosPanel, TELA_CLIENTE);
-        painelConteudo.add(locacaoPanel, TELA_LOCACAO);
-        painelConteudo.add(devolucaoPanel, TELA_DEVOLUCAO);
-        painelConteudo.add(bicicletaPanel, TELA_BICICLETAS);
-        painelConteudo.add(manutencaoPanel, TELA_MANUTENCAO);
+        painelConteudo.add(comRolagem(dashboardPanel), TELA_RESUMO);
+        painelConteudo.add(comRolagem(dadosPanel), TELA_CLIENTE);
+        painelConteudo.add(comRolagem(locacaoPanel), TELA_LOCACAO);
+        painelConteudo.add(comRolagem(devolucaoPanel), TELA_DEVOLUCAO);
+        painelConteudo.add(comRolagem(bicicletaPanel), TELA_BICICLETAS);
+        painelConteudo.add(comRolagem(manutencaoPanel), TELA_MANUTENCAO);
 
         JPanel corpo = new JPanel(new BorderLayout(16, 0));
         corpo.setOpaque(false);
@@ -149,6 +149,17 @@ public class MainFrame extends JFrame {
         nav.add(botoes, BorderLayout.CENTER);
         nav.add(sair, BorderLayout.SOUTH);
         return nav;
+    }
+
+    private JScrollPane comRolagem(JComponent conteudo) {
+        JScrollPane scroll = new JScrollPane(conteudo);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        return scroll;
     }
 
     private JButton criarBotaoNavegacao(String texto, Runnable acao) {
